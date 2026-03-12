@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Wonders\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{DA25FF59-843F-2377-13FC-F7660E637BB9}|Assembly-CSharp.csproj|D:\\Wonders\\assets\\wonder\\scripts\\screentransition.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DA25FF59-843F-2377-13FC-F7660E637BB9}|Assembly-CSharp.csproj|solutionrelative:assets\\wonder\\scripts\\screentransition.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ScreenTransition.cs",
+              "DocumentMoniker": "D:\\Wonders\\Assets\\Wonder\\Scripts\\ScreenTransition.cs",
+              "RelativeDocumentMoniker": "Assets\\Wonder\\Scripts\\ScreenTransition.cs",
+              "ToolTip": "D:\\Wonders\\Assets\\Wonder\\Scripts\\ScreenTransition.cs",
+              "RelativeToolTip": "Assets\\Wonder\\Scripts\\ScreenTransition.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-11T04:18:53.372Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

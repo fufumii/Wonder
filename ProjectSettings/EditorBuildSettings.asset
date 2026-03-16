@@ -14,4 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Wonder/Level/Level3.unity
     guid: 09e8c761e63bb8d48b34287b48f7ca82
+  - enabled: 1
+    path: Assets/Wonder/Level/BossStage.unity
+    guid: 8472849b922d43746b22b98a6dd582a8
   m_configObjects: {}

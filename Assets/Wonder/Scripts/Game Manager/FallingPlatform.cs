@@ -11,9 +11,13 @@ public class FallingPlatform : MonoBehaviour
 
     bool isFalling = false;
 
-    void Start()
+    void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+    }
+
+    void Start()
+    {
         startPosition = transform.position;
         rb.bodyType = RigidbodyType2D.Kinematic;
     }

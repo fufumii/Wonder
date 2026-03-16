@@ -7,6 +7,7 @@ TagManager:
   - Ground
   - Wall
   - Spawn
+  - Extras
   layers:
   - Default
   - TransparentFX
@@ -18,7 +19,7 @@ TagManager:
   - Ground
   - Player
   - Enemy
-  - 
+  - Extra
   - 
   - 
   - 
@@ -43,4 +44,22 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: BackGround
+    uniqueID: 4017833601
+    locked: 0
+  - name: Deco
+    uniqueID: 2929969413
+    locked: 0
+  - name: Ground
+    uniqueID: 1635553429
+    locked: 0
+  - name: Wall
+    uniqueID: 2657551759
+    locked: 0
+  - name: Player
+    uniqueID: 819996773
+    locked: 0
+  - name: None
+    uniqueID: 608873075
     locked: 0

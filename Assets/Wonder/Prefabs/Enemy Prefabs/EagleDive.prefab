@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: -2554801500013075398}
   - component: {fileID: -5421724538185950847}
   - component: {fileID: 2152331824360440982}
+  - component: {fileID: 4801451291172633126}
   m_Layer: 9
   m_Name: EagleDive
   m_TagString: Untagged
@@ -210,3 +211,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   damage: 1
+--- !u!114 &4801451291172633126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497765614584802888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3b93aaabcee7d145a64cadc97f1734a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  health: 1

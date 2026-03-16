@@ -7,16 +7,23 @@ public class Fireball : MonoBehaviour
     public int damage = 1;
 
     private Rigidbody2D rb;
+    private SpriteRenderer sr;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        sr = GetComponent<SpriteRenderer>();
     }
 
     public void Shoot(float direction)
     {
         rb.velocity = Vector2.zero;
         rb.velocity = new Vector2(direction * speed, 0);
+
+        if (direction > 0)
+            sr.flipX = false;
+        else
+            sr.flipX = true;
 
         CancelInvoke();
         Invoke(nameof(Deactivate), lifeTime);
@@ -32,6 +39,21 @@ public class Fireball : MonoBehaviour
         }
 
         if (!collision.gameObject.CompareTag("Player"))
+        {
+            Deactivate();
+        }
+    }
+
+    void OnTriggerEnter2D (Collider2D collider)
+    {
+        BossHealth boss = collider.gameObject.GetComponent<BossHealth>();
+
+        if (boss != null)
+        {
+            boss.TakeDamage(damage);
+        }
+
+        if (!collider.gameObject.CompareTag("Player"))
         {
             Deactivate();
         }

@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Land
+  m_Name: AttackPlayer
   serializedVersion: 7
   m_Legacy: 0
   m_Compressed: 0
@@ -21,7 +21,7 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: -6692419522367333382, guid: c99d8ac2f77914c4294ce9c44496eca0,
+      value: {fileID: -5690862358119386197, guid: c99d8ac2f77914c4294ce9c44496eca0,
         type: 3}
     attribute: m_Sprite
     path: 
@@ -45,7 +45,7 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: -6692419522367333382, guid: c99d8ac2f77914c4294ce9c44496eca0, type: 3}
+    - {fileID: -5690862358119386197, guid: c99d8ac2f77914c4294ce9c44496eca0, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

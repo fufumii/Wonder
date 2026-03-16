@@ -31,6 +31,8 @@ public class PlayerController : MonoBehaviour
     private float wallJumpTimer;
     private bool isCrawling;
     private int airJumpCount;
+    private PlayerDash playerDash;
+    public int facingDirection = 1;
 
     private bool grounded;
 
@@ -39,6 +41,7 @@ public class PlayerController : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         boxCollider = GetComponent<BoxCollider2D>();
+        playerDash = GetComponent<PlayerDash>();
 
         standingSize = boxCollider.size;
         standingOffset = boxCollider.offset;
@@ -46,6 +49,9 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (playerDash != null && playerDash.isDashing)
+            return;
+
         float horizontalInput = Input.GetAxisRaw("Horizontal");
 
         grounded = IsGrounded();

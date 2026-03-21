@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class SceneTransition : MonoBehaviour
 {
@@ -9,7 +8,16 @@ public class SceneTransition : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            SceneManager.LoadScene(nextScene);
+            // Kiểm tra an toàn xem có SceneChanger trong game chưa
+            if (SceneChanger.instance != null)
+            {
+                SceneChanger.instance.LoadNextLevel(nextScene);
+            }
+            else
+            {
+                // Nếu chưa có (phòng hờ lỗi), thì vẫn load kiểu cũ để game không kẹt
+                UnityEngine.SceneManagement.SceneManager.LoadScene(nextScene);
+            }
         }
     }
 }

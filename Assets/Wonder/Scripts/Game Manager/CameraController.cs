@@ -2,24 +2,49 @@ using UnityEngine;
 
 public class CameraController : MonoBehaviour
 {
-    Transform target;
-    Vector3 velocity = Vector3 .zero;
-    [Range(0,1)]
-    public float smoothTime;
+    [HideInInspector] public Vector3 shakeOffset;
+    public Transform target;
 
-    public Vector3 positionOffset;
+    [Header("Follow Settings")]
+    public float smoothTime = 0.2f;
+    public Vector3 offset;
 
-[Header("Axis Limitation")]
-    public Vector2 xLimit;
-    public Vector2 yLimit;
-    private void Awake()
+    private Vector3 velocity = Vector3.zero;
+
+    [Header("Look Ahead")]
+    public float lookAheadDistance = 2f;
+    public float lookAheadSpeed = 3f;
+    private float currentLookAhead;
+
+    void LateUpdate()
+{
+    // 1. Tự tìm lại player nếu bị mất (An toàn cho chuyển cảnh)
+    if (target == null)
     {
-        target = GameObject.FindGameObjectWithTag("Player").transform;
+        GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (p != null)
+            target = p.transform;
+        else
+            return;
     }
-    private void LateUpdate()
+
+    // 2. Tính toán Look Ahead (Nhìn xa về hướng di chuyển)
+    Rigidbody2D rb = target.GetComponent<Rigidbody2D>();
+    float targetLookAhead = 0;
+    if (rb != null)
     {
-        Vector3 targetPosition = target.position + positionOffset;
-        targetPosition = new Vector3 (Mathf.Clamp(targetPosition.x, xLimit.x, xLimit.y), Mathf.Clamp(targetPosition.y, yLimit.x, yLimit.y), -10);
-        transform.position = Vector3.SmoothDamp(transform.position, targetPosition, ref velocity, smoothTime);
+        targetLookAhead = Mathf.Sign(rb.velocity.x) * lookAheadDistance;
     }
+    currentLookAhead = Mathf.Lerp(currentLookAhead, targetLookAhead, Time.deltaTime * lookAheadSpeed);
+
+    // 3. Tính vị trí mục tiêu (Vị trí Player + Offset + LookAhead)
+    Vector3 targetPos = target.position + offset + new Vector3(currentLookAhead, 0, 0);
+    targetPos.z = transform.position.z; // Giữ nguyên Z của Camera (thường là -10)
+
+    // 4. Di chuyển mượt (SmoothDamp)
+    Vector3 smoothPos = Vector3.SmoothDamp(transform.position, targetPos, ref velocity, smoothTime);
+
+    // 5. CỘNG THÊM ĐỘ RUNG (Shake) vào kết quả cuối cùng
+    transform.position = smoothPos + shakeOffset;
+}
 }

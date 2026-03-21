@@ -6,27 +6,23 @@ public class Spike : MonoBehaviour
     public float knockbackForce = 8f;
     public float knockbackUp = 4f;
 
-    private void OnTriggerEnter2D(Collider2D collision)
+   private void OnTriggerEnter2D(Collider2D collision)
+{
+    if (collision.CompareTag("Player"))
     {
-        if (collision.CompareTag("Player"))
+        PlayerHealth player = collision.GetComponent<PlayerHealth>();
+
+        if (player != null)
         {
-            PlayerHealth player = collision.GetComponent<PlayerHealth>();
+            player.TakeDamage(1);
+
+            // 👉 ĐẨY PLAYER RA KHỎI GAI (QUAN TRỌNG)
             Rigidbody2D rb = collision.GetComponent<Rigidbody2D>();
-
-            if (player != null)
-            {
-                player.TakeDamage(damage);
-            }
-
             if (rb != null)
             {
-                // xác định hướng từ spike -> player
-                float direction = collision.transform.position.x - transform.position.x;
-
-                Vector2 knockback = new Vector2(direction * knockbackForce, knockbackUp);
-
-                rb.velocity = knockback;
+                rb.velocity = new Vector2(-rb.velocity.x, 5f);
             }
         }
     }
+}
 }

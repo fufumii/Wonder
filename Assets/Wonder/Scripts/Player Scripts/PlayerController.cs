@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using System.Collections;
 
 public class PlayerController : MonoBehaviour
 {
@@ -35,7 +36,38 @@ public class PlayerController : MonoBehaviour
     public int facingDirection = 1;
 
     private bool grounded;
+    private Rigidbody2D rb;
+    private bool isKnockback;
 
+
+    void Start() {
+    rb = GetComponent<Rigidbody2D>();
+}
+
+public void Knockback(float direction, float force)
+{
+    if (!isKnockback) 
+    {
+        StartCoroutine(KnockbackRoutine(direction, force));
+    }
+}
+
+IEnumerator KnockbackRoutine(float direction, float force)
+{
+    isKnockback = true;
+
+    // Reset vận tốc hiện tại để lực đẩy chuẩn hơn
+   rb.velocity = Vector2.zero;
+
+    // Đẩy ngược lại theo hướng X và hơi nảy lên theo hướng Y
+    rb.AddForce(new Vector2(direction * force, force * 0.5f), ForceMode2D.Impulse);
+
+    // Đợi một khoảng thời gian ngắn (ví dụ 0.2s) rồi mới cho Player điều khiển lại
+    yield return new WaitForSeconds(0.2f);
+
+    isKnockback = false;
+}
+    
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -49,6 +81,7 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (isKnockback) return;
         if (playerDash != null && playerDash.isDashing)
             return;
 

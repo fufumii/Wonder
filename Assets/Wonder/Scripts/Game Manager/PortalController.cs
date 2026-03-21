@@ -1,51 +1,52 @@
 using System.Collections;
-using System.Collections.Generic;
-using System.Transactions;
 using UnityEngine;
+using DG.Tweening;
 
 public class PortalController : MonoBehaviour
 {
-    public Transform destination;
-    GameObject player;
-    Animation anim;
-    Rigidbody2D playerRb;
+    [Header("Settings")]
+    public Transform destination;      // Kéo Portal đích vào đây
+    public float transitionTime = 0.4f; // Thời gian hút và thả (nên để 0.3 - 0.5s)
+    
+    private static bool isGlobalTeleporting = false;
 
-    private void Awake()
-    {
-        player = GameObject.FindGameObjectWithTag("Player");
-        anim = player.GetComponent<Animation>();
-        playerRb = player.GetComponent<Rigidbody2D>();
-    }
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.CompareTag("Player"))
+        if (collision.CompareTag("Player") && !isGlobalTeleporting && destination != null)
         {
-            if(Vector2.Distance(player.transform.position, transform.position) > 0.3f)
+            // Kiểm tra khoảng cách để chắc chắn Player chạm đủ sâu vào tâm cổng
+            if (Vector2.Distance(collision.transform.position, transform.position) < 0.6f)
             {
-                StartCoroutine(PortalIn());
+                StartCoroutine(TeleportSequence(collision.gameObject));
             }
         }
     }
-    IEnumerator PortalIn()
+
+    IEnumerator TeleportSequence(GameObject player)
     {
-        playerRb.simulated = false;
-        anim.Play("PortalIn");
-        StartCoroutine(MoveInPortal());
-        yield return new WaitForSeconds (0.5f);
-        player.transform.position = destination.position;
-        playerRb.velocity = Vector2.zero;
-        anim.Play ("Portal Out");
-        yield return new WaitForSeconds (0.5f);
-        playerRb.simulated = true;
-    }
-    IEnumerator MoveInPortal()
-    {
-        float timer = 0;
-        while (timer < 0.5f)
-        {
-            player.transform.position = Vector2.MoveTowards (player.transform.position, transform.position, 3* Time.deltaTime);
-            yield return new WaitForEndOfFrame();
-            timer += Time.deltaTime;
+        isGlobalTeleporting = true;
+        Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
+        
+        if (rb != null) {
+            rb.velocity = Vector2.zero;
         }
+
+        player.transform.DOMove(transform.position, transitionTime).SetEase(Ease.InBack);
+        player.transform.DORotate(new Vector3(0, 0, 360), transitionTime, RotateMode.FastBeyond360);
+        player.transform.DOScale(Vector3.zero, transitionTime).SetEase(Ease.InBack);
+
+        yield return new WaitForSeconds(transitionTime + 0.1f);
+
+        player.transform.position = destination.position;
+        player.transform.rotation = Quaternion.identity;
+
+        player.transform.DOScale(Vector3.one, transitionTime).SetEase(Ease.OutBack);
+        
+        yield return new WaitForSeconds(transitionTime);
+
+        if (rb != null) rb.simulated = true;
+        
+        yield return new WaitForSeconds(0.2f);
+        isGlobalTeleporting = false;
     }
 }

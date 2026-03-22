@@ -1,5 +1,5 @@
 using UnityEngine;
-using System; // 👈 Nhớ thêm cái này để dùng Action
+using System;
 
 public class GameManager : MonoBehaviour
 {

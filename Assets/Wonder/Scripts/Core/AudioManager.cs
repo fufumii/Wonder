@@ -5,9 +5,7 @@ public class AudioManager : MonoBehaviour
     public static AudioManager Instance;
 
     public AudioSource bgmSource;
-
-    [Range(0f, 1f)]
-    public float bgmVolume = 1f;
+    private AudioClip currentClip;
 
     void Awake()
     {
@@ -22,14 +20,13 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    void Start()
+    public void PlayBGM(AudioClip clip)
     {
-        bgmSource.volume = bgmVolume;
-    }
+        if (currentClip == clip) return;
 
-    public void SetBGMVolume(float volume)
-    {
-        bgmVolume = volume;
-        bgmSource.volume = volume;
+        currentClip = clip;
+        bgmSource.clip = clip;
+        bgmSource.loop = true;
+        bgmSource.Play();
     }
 }

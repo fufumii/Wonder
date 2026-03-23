@@ -1,45 +1,64 @@
 using UnityEngine;
-using System; // 👈 Nhớ thêm cái này để dùng Action
+using UnityEngine.SceneManagement;
+using System;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
-    [Header("Player Abilities")]
-    public bool canDash = false;
-
-    [Header("Player Stats")]
+    [Header("Player Settings")]
+    public bool canDash = true;
     public int maxHealth = 3;
     public int currentHealth;
-
-    [Header("Score System")]
     public int score = 0;
-    // Tạo một sự kiện để báo cho UI biết điểm đã thay đổi
+
+    [Header("Checkpoint System")]
+    public Vector2 lastCheckpointPos;
+    public bool hasCheckpoint = false;
+    private string checkpointSceneName; 
+
     public static event Action<int> OnScoreChanged;
 
-    void Awake()
+    private void Awake()
     {
         if (instance == null)
         {
             instance = this;
             DontDestroyOnLoad(gameObject);
-
-            if (currentHealth <= 0)
-            {
-                currentHealth = maxHealth;
-            }
+            SceneManager.sceneLoaded += OnSceneLoaded; 
+            currentHealth = maxHealth;
         }
-        else
+        else { Destroy(gameObject); }
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (checkpointSceneName != scene.name)
         {
-            Destroy(gameObject);
+            hasCheckpoint = false; 
+            Debug.Log("Map mới: " + scene.name + ". Đã reset Checkpoint cũ.");
         }
     }
 
-    // Hàm này để anh gọi từ các Script khác (ví dụ: Gem.cs, Enemy.cs)
+    public void UpdateCheckpoint(Vector2 pos)
+    {
+        lastCheckpointPos = pos;
+        hasCheckpoint = true;
+        checkpointSceneName = SceneManager.GetActiveScene().name;
+        Debug.Log("Checkpoint mới tại: " + pos + " trong Map: " + checkpointSceneName);
+    }
+
     public void AddScore(int amount)
     {
         score += amount;
-        // Bắn tín hiệu: "Điểm mới là [score] nè, UI cập nhật đi!"
+        OnScoreChanged?.Invoke(score);
+    }
+
+    public void ResetAllData()
+    {
+        score = 0;
+        hasCheckpoint = false;
+        currentHealth = maxHealth;
         OnScoreChanged?.Invoke(score);
     }
 }

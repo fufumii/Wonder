@@ -5,22 +5,34 @@ public class Gem : MonoBehaviour
     [SerializeField] private int scoreValue = 1;
     [SerializeField] private GameObject floatingTextPrefab;
 
-    void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
         {
-            // 1. Gọi hàm AddScore từ GameManager (nhớ dùng chữ instance viết thường như code của anh)
-            if (GameManager.instance != null)
-            {
-                GameManager.instance.AddScore(scoreValue);
-            }// Trong Gem.cs
-
-            GameObject ft = Instantiate(floatingTextPrefab, transform.position, Quaternion.identity);
-            ft.GetComponent<FloatingText>().Setup(scoreValue);
-            // 2. (Tùy chọn) Tạo Floating Text tại vị trí của viên Gem trước khi biến mất
-            // Em sẽ hướng dẫn phần này sau nếu anh cần nhé!
-
-            Destroy(gameObject);
+            CollectGem();
         }
+    }
+
+    private void CollectGem()
+    {
+        // Cộng điểm
+        if (GameManager.instance != null)
+        {
+            GameManager.instance.AddScore(scoreValue);
+        }
+
+        // Hiệu ứng chữ bay
+        if (floatingTextPrefab != null)
+        {
+            GameObject ft = Instantiate(floatingTextPrefab, transform.position, Quaternion.identity);
+            // Kiểm tra nếu component tồn tại mới gọi Setup
+            if(ft.TryGetComponent<FloatingText>(out var floatingText))
+            {
+                floatingText.Setup(scoreValue);
+            }
+        }
+
+        // Biến mất
+        Destroy(gameObject);
     }
 }

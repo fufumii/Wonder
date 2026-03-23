@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class DeathZone : MonoBehaviour
 {
-    void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
         {
@@ -11,6 +11,11 @@ public class DeathZone : MonoBehaviour
             if (health != null)
             {
                 health.Kill();
+            }
+            else
+            {
+                GameObject spawn = GameObject.Find("SpawnPoint");
+                if (spawn != null) other.transform.position = spawn.transform.position;
             }
         }
     }

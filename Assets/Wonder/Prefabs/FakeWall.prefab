@@ -12,9 +12,9 @@ GameObject:
   - component: {fileID: 3963935545914136608}
   - component: {fileID: 927920286305104681}
   - component: {fileID: 2876472296068465685}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: FakeWall
-  m_TagString: Ground
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -72,8 +72,8 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 1635553429
-  m_SortingLayer: 0
+  m_SortingLayerID: -280128365
+  m_SortingLayer: 1
   m_SortingOrder: 0
   m_Sprite: {fileID: -376461012, guid: f35b2662afb16374fbc2f477d92f8a46, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}

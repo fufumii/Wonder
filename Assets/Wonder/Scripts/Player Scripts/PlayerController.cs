@@ -4,249 +4,152 @@ using System.Collections;
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
-    [SerializeField] private float speed;
-
-    [Header("Crawl Collider")]
-    [SerializeField] private Vector2 standingSize;
-    [SerializeField] private Vector2 standingOffset;
-
-    [SerializeField] private Vector2 crawlingSize;
-    [SerializeField] private Vector2 crawlingOffset;
+    [SerializeField] private float speed = 8f;
+    [SerializeField] private float defaultGravity = 1.8f; 
+    [SerializeField] private float fallMultiplier = 2.2f; 
 
     [Header("Jump")]
-    [SerializeField] private float jumpForce;
-    [SerializeField] private int maxAirJumps;
-
-    [Header("Wall Jump")]
-    [SerializeField] private float wallJumpForce;
-    [SerializeField] private float wallJumpCooldown;
-
-    [Header("Layers")]
-    [SerializeField] private LayerMask groundLayer;
-    [SerializeField] private LayerMask wallLayer;
-
-    private Rigidbody2D body;
-    private Animator animator;
-    private BoxCollider2D boxCollider;
-
-    private float wallJumpTimer;
-    private bool isCrawling;
+    [SerializeField] private float jumpForce = 15f; 
+    [SerializeField] private int maxAirJumps = 1;
     private int airJumpCount;
-    private PlayerDash playerDash;
-    public int facingDirection = 1;
 
-    private bool grounded;
+    [Header("Detection")]
+    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private float groundCheckDistance = 0.3f;
+
+    public int facingDirection => (int)Mathf.Sign(transform.localScale.x);
+    public bool isKnockback { get; private set; }
+
     private Rigidbody2D rb;
-    private bool isKnockback;
+    private BoxCollider2D boxCollider;
+    private Animator animator;
+    private PlayerDash playerDash;
+    private MovingPlatform currentPlatform;
 
+    private float horizontalInput;
+    private bool grounded;
 
-    void Start() {
-    rb = GetComponent<Rigidbody2D>();
-}
-
-public void Knockback(float direction, float force)
-{
-    if (!isKnockback) 
-    {
-        StartCoroutine(KnockbackRoutine(direction, force));
-    }
-}
-
-IEnumerator KnockbackRoutine(float direction, float force)
-{
-    isKnockback = true;
-
-    // Reset vận tốc hiện tại để lực đẩy chuẩn hơn
-   rb.velocity = Vector2.zero;
-
-    // Đẩy ngược lại theo hướng X và hơi nảy lên theo hướng Y
-    rb.AddForce(new Vector2(direction * force, force * 0.5f), ForceMode2D.Impulse);
-
-    // Đợi một khoảng thời gian ngắn (ví dụ 0.2s) rồi mới cho Player điều khiển lại
-    yield return new WaitForSeconds(0.2f);
-
-    isKnockback = false;
-}
-    
     private void Awake()
     {
-        body = GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         boxCollider = GetComponent<BoxCollider2D>();
         playerDash = GetComponent<PlayerDash>();
 
-        standingSize = boxCollider.size;
-        standingOffset = boxCollider.offset;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
     }
 
     private void Update()
     {
-        if (isKnockback) return;
-        if (playerDash != null && playerDash.isDashing)
-            return;
+        bool isDashing = (playerDash != null && playerDash.isDashing);
+        if (isKnockback || isDashing) return;
 
-        float horizontalInput = Input.GetAxisRaw("Horizontal");
-
+        horizontalInput = Input.GetAxisRaw("Horizontal");
         grounded = IsGrounded();
 
-        HandleCrawl();
-        HandleMovement(horizontalInput);
+        if (grounded) airJumpCount = 0;
+
         HandleJump();
-        HandleDirection(horizontalInput);
-        UpdateAnimator(horizontalInput);
-
-        wallJumpTimer -= Time.deltaTime;
+        AdjustGravity();
+        UpdateAnimator();
+        HandleDirection();
     }
 
-    #region Movement
-
-    private void HandleMovement(float horizontalInput)
+    private void FixedUpdate()
     {
-        if (wallJumpTimer > 0)
-            return;
+        bool isDashing = (playerDash != null && playerDash.isDashing);
+        if (isKnockback || isDashing) return;
 
-        if (isCrawling)
+        float targetVelocityX = horizontalInput * speed;
+        float targetVelocityY = rb.velocity.y;
+
+        // Dính sàn mượt mà
+        if (currentPlatform != null && grounded)
         {
-            body.velocity = new Vector2(0f, body.velocity.y);
+            if (currentPlatform.Velocity.y < 0.1f && targetVelocityY <= 0.1f)
+            {
+                targetVelocityY = currentPlatform.Velocity.y - 0.2f; 
+            }
+            targetVelocityX += currentPlatform.Velocity.x;
         }
-        else
-        {
-            body.velocity = new Vector2(horizontalInput * speed, body.velocity.y);
-        }
+
+        rb.velocity = new Vector2(targetVelocityX, targetVelocityY);
     }
-
-    private void HandleCrawl()
-    {
-        bool crawlInput = Input.GetKey(KeyCode.DownArrow) && IsGrounded();
-
-        if (crawlInput && !isCrawling)
-        {
-            isCrawling = true;
-
-            boxCollider.size = crawlingSize;
-            boxCollider.offset = crawlingOffset;
-        }
-        else if (!crawlInput && isCrawling)
-        {
-            isCrawling = false;
-
-            boxCollider.size = standingSize;
-            boxCollider.offset = standingOffset;
-        }
-
-        if (isCrawling)
-        {
-            body.velocity = new Vector2(0f, body.velocity.y);
-        }
-    }
-
-    private void HandleDirection(float horizontalInput)
-    {
-        if (isCrawling)
-            return;
-
-        if (horizontalInput > 0.01f)
-            transform.localScale = Vector3.one;
-
-        else if (horizontalInput < -0.01f)
-            transform.localScale = new Vector3(-1, 1, 1);
-    }
-
-    #endregion
-
-    #region Jump
 
     private void HandleJump()
     {
-        if (grounded)
-            airJumpCount = 0;
-
-        if (!Input.GetKeyDown(KeyCode.UpArrow))
-            return;
-
-        if (grounded && !isCrawling)
+        if (Input.GetKeyDown(KeyCode.UpArrow))
         {
-            Jump();
-        }
-        else if (OnWall() && !grounded)
-        {
-            WallJump();
-        }
-        else if (airJumpCount < maxAirJumps)
-        {
-            DoubleJump();
+            if (grounded || airJumpCount < maxAirJumps)
+            {
+                if (!grounded) airJumpCount++;
+                
+                // Nhảy bổng và dứt khoát
+                rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+                DetachFromPlatform();
+            }
         }
     }
 
-    private void Jump()
+    private void AdjustGravity()
     {
-        body.velocity = new Vector2(body.velocity.x, jumpForce);
+        // Nếu đang bay lên (velocity.y > 0) thì dùng trọng lực nhẹ
+        // Nếu bắt đầu rơi xuống (velocity.y < 0) thì dùng trọng lực nặng hơn chút xíu
+        if (rb.velocity.y < -0.1f)
+            rb.gravityScale = fallMultiplier;
+        else
+            rb.gravityScale = defaultGravity;
     }
 
-    private void WallJump()
+    // --- CÁC HÀM HỖ TRỢ GIỮ NGUYÊN ---
+    public void Knockback(float direction, float force) => StartCoroutine(KnockbackRoutine(direction, force));
+    private IEnumerator KnockbackRoutine(float direction, float force)
     {
-        wallJumpTimer = wallJumpCooldown;
-
-        body.velocity = new Vector2(
-            -transform.localScale.x * wallJumpForce,
-            jumpForce
-        );
+        isKnockback = true;
+        DetachFromPlatform();
+        rb.velocity = Vector2.zero;
+        rb.AddForce(new Vector2(direction * force, force * 0.6f), ForceMode2D.Impulse);
+        yield return new WaitForSeconds(0.2f);
+        isKnockback = false;
     }
 
-    private void DoubleJump()
-    {
-        body.velocity = new Vector2(body.velocity.x, 0f);
-        body.velocity = new Vector2(body.velocity.x, jumpForce);
+    private bool IsGrounded() => Physics2D.BoxCast(boxCollider.bounds.center, boxCollider.size, 0f, Vector2.down, groundCheckDistance, groundLayer);
 
-        airJumpCount++;
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.TryGetComponent<MovingPlatform>(out var plat))
+        {
+            if (collision.contacts[0].normal.y > 0.5f)
+            {
+                currentPlatform = plat;
+                transform.SetParent(collision.transform);
+            }
+        }
     }
 
-    #endregion
-
-    #region Checks
-
-    private bool IsGrounded()
+    private void OnCollisionExit2D(Collision2D collision)
     {
-        RaycastHit2D hit = Physics2D.BoxCast(
-            boxCollider.bounds.center,
-            boxCollider.size,
-            0f,
-            Vector2.down,
-            0.1f,
-            groundLayer
-        );
-
-        return hit.collider != null;
+        if (collision.gameObject.GetComponent<MovingPlatform>()) DetachFromPlatform();
     }
 
-    private bool OnWall()
+    private void DetachFromPlatform()
     {
-        RaycastHit2D hit = Physics2D.BoxCast(
-            boxCollider.bounds.center,
-            boxCollider.size,
-            0f,
-            new Vector2(transform.localScale.x, 0f),
-            0.1f,
-            wallLayer
-        );
-
-        return hit.collider != null;
+        currentPlatform = null;
+        transform.SetParent(null);
     }
 
-    #endregion
-
-    #region Animator
-
-
-    private void UpdateAnimator(float horizontalInput)
+    private void HandleDirection()
     {
+        if (Mathf.Abs(horizontalInput) > 0.01f)
+            transform.localScale = new Vector3(Mathf.Sign(horizontalInput), 1, 1);
+    }
+
+    private void UpdateAnimator()
+    {
+        if (animator == null) return;
         animator.SetBool("grounded", grounded);
-        animator.SetBool("crawl", isCrawling);
-
-        animator.SetBool("run", horizontalInput != 0 && grounded && !isCrawling);
-
-        animator.SetFloat("yVelocity", body.velocity.y);
+        animator.SetFloat("yVelocity", rb.velocity.y);
+        animator.SetBool("run", horizontalInput != 0 && grounded);
     }
-
-    #endregion
 }

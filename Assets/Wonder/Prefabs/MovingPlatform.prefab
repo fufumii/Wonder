@@ -151,6 +151,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   speed: 3
+  waitTime: 0.5
 --- !u!61 &8139371655245840809
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -236,13 +237,13 @@ Rigidbody2D:
   m_GameObject: {fileID: 509398786751517710}
   m_BodyType: 1
   m_Simulated: 1
-  m_UseFullKinematicContacts: 0
+  m_UseFullKinematicContacts: 1
   m_UseAutoMass: 0
   m_Mass: 1
   m_LinearDrag: 0
   m_AngularDrag: 0.05
   m_GravityScale: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 8943b01e5d30a084dad5b5ddcb800af8, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0

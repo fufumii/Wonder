@@ -3,172 +3,160 @@ using System.Collections;
 
 public class PlayerHealth : MonoBehaviour
 {
-    [Header("Health")]
+    [Header("Health Settings")]
     [SerializeField] private int maxHealth = 5;
     private int currentHealth;
 
-    [Header("Invincible")]
-    [SerializeField] private float invincibleTime = 2f;
-
-    [SerializeField] private HealthUI healthUI;
-
+    [Header("Invincible Settings")]
+    [SerializeField] private float invincibleTime = 1.5f;
     private bool isInvincible;
+
+    [Header("References")]
+    [SerializeField] private HealthUI healthUI;
     private Animator animator;
-    private Collider2D playerCollider;
+    private Rigidbody2D rb;
 
     private int playerLayer;
     private int enemyLayer;
-    private SceneChanger sceneChanger;
 
     void Start()
     {
-        sceneChanger = FindObjectOfType<SceneChanger>(); 
-
-        if (sceneChanger == null)
-        {
-            Debug.LogWarning("Anh ơi, không tìm thấy SceneChanger nào trong Game cả!");
-        }
         animator = GetComponent<Animator>();
-        playerCollider = GetComponent<Collider2D>();
+        rb = GetComponent<Rigidbody2D>();
 
         playerLayer = LayerMask.NameToLayer("Player");
         enemyLayer = LayerMask.NameToLayer("Enemy");
 
-        // Lấy máu từ GameManager
-        currentHealth = GameManager.instance.currentHealth;
+        // 1. Kiểm tra vị trí Checkpoint từ GameManager khi vừa vào Map
+        if (GameManager.instance != null && GameManager.instance.hasCheckpoint)
+        {
+            transform.position = GameManager.instance.lastCheckpointPos;
+        }
 
-        // Nếu lỗi data thì reset
-        if (currentHealth <= 0)
+        // 2. Lấy máu từ GameManager
+        if (GameManager.instance != null)
+        {
+            currentHealth = GameManager.instance.currentHealth;
+            if (currentHealth <= 0) currentHealth = maxHealth;
+        }
+        else
+        {
             currentHealth = maxHealth;
+        }
 
-        if (healthUI == null)
-            healthUI = FindObjectOfType<HealthUI>();
-
-        healthUI.UpdateHearts(currentHealth);
+        // 3. Cập nhật UI ban đầu
+        if (healthUI == null) healthUI = FindObjectOfType<HealthUI>();
+        if (healthUI != null) healthUI.UpdateHearts(currentHealth);
     }
 
     public void TakeDamage(int damage)
     {
-        if (isInvincible) return;
-
-        isInvincible = true;
-
-        int oldHealth = currentHealth;
+        if (isInvincible || currentHealth <= 0) return;
 
         currentHealth -= damage;
+        if (currentHealth < 0) currentHealth = 0;
 
-        if (currentHealth < 0)
-            currentHealth = 0;
-
-        Debug.Log("Player HP: " + currentHealth);
-
-        int lostHeartIndex = oldHealth - 1;
-
-        if (healthUI != null && lostHeartIndex >= 0 && lostHeartIndex < maxHealth)
-        {
-            healthUI.AnimateDamage(lostHeartIndex);
-        }
-
-        // Update UI
-        if (healthUI != null)
-        {
-            healthUI.UpdateHearts(currentHealth);
-        }
-
-        // PlayerHealth.cs dòng 71
-if (CameraShake.instance != null) 
-{
-    CameraShake.instance.Shake(0.2f, 0.2f);
-}
-else 
-{
-    Debug.LogWarning("Anh ơi, quên chưa gắn Script CameraShake vào Camera kìa!");
-}
-
+        // Cập nhật máu sang GameManager để lưu trữ
         GameManager.instance.currentHealth = currentHealth;
+
+        // Hiệu ứng Rung Camera và UI
+        if (CameraShake.instance != null) CameraShake.instance.Shake(0.15f, 0.2f);
+        if (healthUI != null) healthUI.UpdateHearts(currentHealth);
 
         if (currentHealth <= 0)
         {
             Die();
-            return;
-        }
-
-        animator.SetTrigger("hurt");
-
-        StartCoroutine(Invincible());
-    }
-
-    IEnumerator Invincible()
-    {
-        Physics2D.IgnoreLayerCollision(playerLayer, enemyLayer, true);
-
-        yield return new WaitForSeconds(invincibleTime);
-
-        Physics2D.IgnoreLayerCollision(playerLayer, enemyLayer, false);
-
-        isInvincible = false;
-    }
-
-    public void Kill()
-    {
-        currentHealth = 0;
-        Die();
-    }
-
-    void Die()
-{
-    PlayerRespawn respawn = GetComponent<PlayerRespawn>();
-
-    if (respawn != null)
-    {
-        // 1. Chạy hiệu ứng chuyển cảnh (Fade Out)
-        if (SceneChanger.instance != null)
-        {
-            // Gọi Fade Out nhưng không chuyển cảnh (anh có thể tạo thêm hàm này)
-            // Hoặc đơn giản là load lại chính Scene hiện tại để reset toàn bộ quái
-            string currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            SceneChanger.instance.LoadNextLevel(currentScene);
         }
         else
         {
-            // Nếu không dùng chuyển cảnh thì dùng logic cũ của anh
-            respawn.Respawn();
-            currentHealth = maxHealth;
-            GameManager.instance.currentHealth = currentHealth;
-
-            if (healthUI != null)
-            {
-                healthUI.ResetAllHearts();
-                healthUI.UpdateHearts(currentHealth);
-            }
-            isInvincible = false;
+            animator.SetTrigger("hurt");
+            StartCoroutine(InvincibleRoutine());
         }
+    }
+
+    private IEnumerator InvincibleRoutine()
+    {
+        isInvincible = true;
+        // Xuyên qua quái khi bị thương
+        Physics2D.IgnoreLayerCollision(playerLayer, enemyLayer, true);
+        
+        // Hiệu ứng chớp nháy (nếu anh có thể thêm sau)
+        yield return new WaitForSeconds(invincibleTime);
+
+        Physics2D.IgnoreLayerCollision(playerLayer, enemyLayer, false);
+        isInvincible = false;
+    }
+
+    // Trong PlayerHealth.cs
+void Die()
+{
+    if (GameManager.instance.hasCheckpoint)
+    {
+        transform.position = GameManager.instance.lastCheckpointPos;
+        currentHealth = maxHealth;
+        GameManager.instance.currentHealth = maxHealth;
+        if (healthUI != null) healthUI.UpdateHearts(currentHealth);
+        
+        // Reset vận tốc để không bị trôi khi hồi sinh
+        GetComponent<Rigidbody2D>().velocity = Vector2.zero;
+        Debug.Log("Hồi sinh xong! Giờ Dash thử xem được chưa anh nhé!");
     }
 }
 
-    public void Heal(int amount)
+    private IEnumerator RespawnRoutine()
     {
-        int oldHealth = currentHealth;
+        // 1. Khóa điều khiển và vật lý
+        isInvincible = true;
+        rb.velocity = Vector2.zero;
+        rb.simulated = false; // Tạm thời tàng hình với vật lý
+        animator.SetTrigger("hurt"); // Hoặc trigger "die" nếu anh có animation chết
 
-        currentHealth += amount;
-
-        if (currentHealth > maxHealth)
-            currentHealth = maxHealth;
-
-        Debug.Log("Player Heal: " + currentHealth);
-
-        // Animate hồi máu
-        for (int i = oldHealth; i < currentHealth; i++)
+        // 2. Chạy hiệu ứng Fade (Nếu có SceneChanger)
+        if (SceneChanger.instance != null)
         {
-            if (healthUI != null)
-                healthUI.AnimateHeal(i);
+            // Giả sử hàm này làm đen màn hình
+            // SceneChanger.instance.FadeOut(); 
+            yield return new WaitForSeconds(0.5f);
         }
 
-        // Update UI
-        if (healthUI != null)
-            healthUI.UpdateHearts(currentHealth);
+        // 3. Hồi sinh về Checkpoint
+        if (GameManager.instance.hasCheckpoint)
+        {
+            transform.position = GameManager.instance.lastCheckpointPos;
+        }
+        else
+        {
+            // Nếu chưa có checkpoint, load lại scene (cách này an toàn nhất)
+            UnityEngine.SceneManagement.SceneManager.LoadScene(
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+            yield break;
+        }
 
-        // Sync GameManager
+        // 4. Hồi máu và mở lại điều khiển
+        currentHealth = maxHealth;
+        GameManager.instance.currentHealth = maxHealth;
+        if (healthUI != null) healthUI.UpdateHearts(currentHealth);
+        
+        rb.simulated = true;
+        isInvincible = false;
+
+        // 5. Mở lại màn hình (Nếu có SceneChanger)
+        if (SceneChanger.instance != null)
+        {
+            // SceneChanger.instance.FadeIn();
+        }
+
+        Debug.Log("Đã hồi sinh mượt mà!");
+    }
+
+    // Hàm gọi từ bẫy hoặc vực thẳm
+    public void Kill() => TakeDamage(maxHealth);
+
+    public void Heal(int amount)
+    {
+        currentHealth += amount;
+        if (currentHealth > maxHealth) currentHealth = maxHealth;
         GameManager.instance.currentHealth = currentHealth;
+        if (healthUI != null) healthUI.UpdateHearts(currentHealth);
     }
 }

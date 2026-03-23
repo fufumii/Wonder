@@ -6,13 +6,11 @@ public class CheckPoint : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
-            PlayerRespawn respawn = collision.GetComponent<PlayerRespawn>();
-
-            if (respawn != null)
-            {
-                respawn.SetCheckpoint(transform.position);
-                Debug.Log("Checkpoint saved!");
-            }
+            // Lưu vị trí vào GameManager ngay lập tức
+            GameManager.instance.UpdateCheckpoint(transform.position);
+            Debug.Log("Đã lưu Checkpoint tại: " + transform.position);
+            
+            // Có thể thêm hiệu ứng đổi màu cờ ở đây cho đẹp anh nhé
         }
     }
 }

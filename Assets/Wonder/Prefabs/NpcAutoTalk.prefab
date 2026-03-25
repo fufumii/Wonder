@@ -60,6 +60,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ba51894f803b0045b94e505bb7dc474, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  npcName: "L\xEDnh c\xE1t \u0111\u1EB7c bi\u1EC7t"
   firstMeetLine: "T\u1EF1 nhi\xEAn th\xE8m b\xE3 m\xEDa c\u1EE7a anh canh m\u1ED9"
   otherDialogues:
   - "N\xE0 n\xE1 na na anh Ph\xF9ng Thanh \u0110\u1ED9"

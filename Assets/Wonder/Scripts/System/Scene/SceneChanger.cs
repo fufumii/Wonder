@@ -7,6 +7,7 @@ public class SceneChanger : MonoBehaviour
 {
     [Header("Cấu hình Hiệu ứng")]
     public Animator transition;
+    public GameObject mainMenuUI;
     public float transitionTime = 1f;
 
     public static SceneChanger instance;
@@ -69,6 +70,7 @@ public class SceneChanger : MonoBehaviour
     #region Logic Chuyển Cảnh
     public void LoadNextLevel(string sceneName) 
     {
+        if (mainMenuUI != null) mainMenuUI.SetActive(false);
         StartCoroutine(LoadLevelRoutine(sceneName));
     }
 

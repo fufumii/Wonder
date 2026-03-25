@@ -2,6 +2,9 @@
 
 public class NPCAutoTalk : MonoBehaviour
 {
+    [Header("NPC Info")]
+    public string npcName = "NPC Tên Gì?"; // Thêm biến này để hiện tên
+
     [Header("Dialogue")]
     public string firstMeetLine;
     public string[] otherDialogues;
@@ -18,7 +21,6 @@ public class NPCAutoTalk : MonoBehaviour
     public AudioClip secretMusic;
 
     private NpcDetector detector;
-
     private bool hasAutoSpoken = false;
     private int dialogueIndex = 0;
 
@@ -29,16 +31,16 @@ public class NPCAutoTalk : MonoBehaviour
 
     void Update()
     {
-        // 🧍 Auto talk khi vào range
         if (detector.playerInRange && !hasAutoSpoken)
         {
+
             hasAutoSpoken = true;
             ShowDialogue(new string[] { firstMeetLine });
         }
 
-        // 💬 Nhấn F để nói chuyện
         if (detector.playerInRange && Input.GetKeyDown(KeyCode.F))
         {
+            Debug.Log("Đã bấm phím F tại NPC: " + npcName);
             Talk();
         }
     }
@@ -47,21 +49,22 @@ public class NPCAutoTalk : MonoBehaviour
     {
         var quest = HiddenQuestManager.Instance;
 
-        // 🎯 Nếu quest đã unlock
+        if (quest == null) {
+            Debug.LogError("Chưa có HiddenQuestManager trong Scene");
+            return;
+        }
+
         if (quest.IsUnlocked(questID))
         {
-            // 🎉 Nếu đã complete rồi → nói bình thường
             if (quest.IsCompleted(questID))
             {
                 ShowDialogue(new string[] { repeatLine });
                 return;
             }
 
-            // ✅ Có item → complete quest
             if (quest.HasItem(requiredItemID))
             {
                 ShowDialogue(completeDialogues);
-
                 quest.CompleteQuest(questID);
 
                 var audio = FindObjectOfType<AudioManager>();
@@ -69,22 +72,18 @@ public class NPCAutoTalk : MonoBehaviour
                 {
                     audio.PlayBGM(secretMusic);
                 }
-
                 return;
             }
 
-            // ❌ Không có item → lặp câu riêng
             ShowDialogue(new string[] { noItemRepeatLine });
             return;
         }
 
-        // 🧩 Dialogue bình thường trước khi unlock quest
         if (dialogueIndex < otherDialogues.Length)
         {
             ShowDialogue(new string[] { otherDialogues[dialogueIndex] });
             dialogueIndex++;
 
-            // 🔓 Unlock quest khi hết thoại
             if (dialogueIndex >= otherDialogues.Length)
             {
                 quest.UnlockQuest(questID);
@@ -98,6 +97,9 @@ public class NPCAutoTalk : MonoBehaviour
 
     void ShowDialogue(string[] lines)
     {
-        DialogueManager.Instance.StartDialogue(lines);
+        if (DialogueManager.Instance != null)
+        {
+            DialogueManager.Instance.StartDialogue(npcName, lines);
+        }
     }
 }

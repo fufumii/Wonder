@@ -1,25 +1,48 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro; // Nếu anh dùng TextMeshPro
+using TMPro;
 using UnityEngine.SceneManagement;
 
 public class SimpleMenu : MonoBehaviour
 {
     [Header("Menu Elements")]
-    public RectTransform[] menuOptions; // Kéo 3 chữ Play, Settings, Quit vào đây
+    public RectTransform[] menuOptions; // Gán Play, Settings, Quit
     public RectTransform diamondLeft;
     public RectTransform diamondRight;
 
-    [Header("Settings")]
+    [Header("Settings UI")]
+    public GameObject settingsPanel; // Kéo SettingPanel vào đây
+    public GameObject menuUI;
+    public float offset = 100f;
     public float rotationSpeed = 150f;
-    public float offset = 100f; // Khoảng cách từ tâm chữ ra kim cương
-    
+
     private int selectedIndex = 0;
-    public SceneChanger sceneChanger;
+    private bool isSettingsOpen = false;
 
     void Update()
     {
-        // 1. Nhận lệnh từ bàn phím
+        if (isSettingsOpen)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                CloseSettingsMenu();
+            }
+            return; 
+        }
+
+        HandleNavigation();
+
+        UpdateDiamonds();
+        UpdateTextEffects();
+
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space))
+        {
+            ExecuteSelection();
+        }
+    }
+
+    void HandleNavigation()
+    {
         if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
         {
             selectedIndex--;
@@ -30,91 +53,84 @@ public class SimpleMenu : MonoBehaviour
             selectedIndex++;
             if (selectedIndex >= menuOptions.Length) selectedIndex = 0;
         }
+    }
 
-        // 2. Cập nhật vị trí và xoay kim cương
-        UpdateDiamonds();
-
-        // 3. Hiệu ứng nhấp nháy màu cho chữ đang chọn
-        UpdateTextEffects();
-
-        // 4. Xác nhận chọn
-        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space))
+    void ExecuteSelection()
+    {
+        switch (selectedIndex)
         {
-            ExecuteSelection();
+            case 0: // Play
+                if (SceneChanger.instance != null) SceneChanger.instance.LoadNextLevel("Level1");
+                else SceneManager.LoadScene("Level1");
+                break;
+            case 1: 
+            OpenSettingsMenu(); 
+            break;
+            case 2: // Quit
+                Debug.Log("Quit Game!");
+                Application.Quit();
+                break;
         }
     }
 
-    void UpdateDiamonds()
+    public void OpenSettingsMenu()
 {
-    Vector3 targetPos = menuOptions[selectedIndex].position;
-    
-    // Vị trí đích bên trái và bên phải
-    Vector3 targetLeft = new Vector3(targetPos.x - offset, targetPos.y, targetPos.z);
-    Vector3 targetRight = new Vector3(targetPos.x + offset, targetPos.y, targetPos.z);
-
-    // Dùng Lerp để lướt đi (số 10f là tốc độ lướt, anh có thể chỉnh)
-    diamondLeft.position = Vector3.Lerp(diamondLeft.position, targetLeft, 10f * Time.deltaTime);
-    diamondRight.position = Vector3.Lerp(diamondRight.position, targetRight, 10f * Time.deltaTime);
-
-    // Xoay ngang (Y)
-    diamondLeft.Rotate(0, rotationSpeed * Time.deltaTime, 0);
-    diamondRight.Rotate(0, -rotationSpeed * Time.deltaTime, 0);
+    settingsPanel.SetActive(true);
+    GameObject.Find("MenuUI").SetActive(false); // Ẩn menu chính đi cho đỡ rối
+    isSettingsOpen = true;
 }
+
+
+
+public void CloseSettingsMenu()
+{
+    isSettingsOpen = false;
+    settingsPanel.SetActive(false);
+    
+    if (menuUI != null) 
+    {
+        menuUI.SetActive(true); // Hiện lại menu chính
+    }
+    else 
+    {
+        Debug.LogError("Anh chưa kéo MenuUI vào ô trống trong Inspector kìa!");
+    }
+
+    // Reset chuột để bấm được nút
+    Cursor.visible = true;
+    Cursor.lockState = CursorLockMode.None;
+}
+
+    void UpdateDiamonds()
+    {
+        Vector3 targetPos = menuOptions[selectedIndex].position;
+        Vector3 targetLeft = new Vector3(targetPos.x - offset, targetPos.y, targetPos.z);
+        Vector3 targetRight = new Vector3(targetPos.x + offset, targetPos.y, targetPos.z);
+
+        diamondLeft.position = Vector3.Lerp(diamondLeft.position, targetLeft, 10f * Time.deltaTime);
+        diamondRight.position = Vector3.Lerp(diamondRight.position, targetRight, 10f * Time.deltaTime);
+
+        diamondLeft.Rotate(0, rotationSpeed * Time.deltaTime, 0);
+        diamondRight.Rotate(0, -rotationSpeed * Time.deltaTime, 0);
+    }
 
     void UpdateTextEffects()
     {
         for (int i = 0; i < menuOptions.Length; i++)
         {
             TextMeshProUGUI txt = menuOptions[i].GetComponent<TextMeshProUGUI>();
+            if (txt == null) continue;
             if (i == selectedIndex)
             {
-                // Chữ đang chọn: Nhấp nháy màu vàng/trắng
                 float lerp = Mathf.PingPong(Time.time * 5, 1);
                 txt.color = Color.Lerp(Color.white, Color.yellow, lerp);
             }
-            else
-            {
-                // Chữ không chọn: Màu xám hoặc trắng mờ
-                txt.color = new Color(0.7f, 0.7f, 0.7f); 
-            }
+            else txt.color = new Color(0.7f, 0.7f, 0.7f);
         }
     }
-public void PlayGame()
+    public void SetFullscreen(bool isFullscreen)
 {
-    // Thay vì dùng: SceneManager.LoadScene("Level1");
-    // Anh dùng dòng này để gọi hiệu ứng Fade:
-    if (SceneChanger.instance != null)
-    {
-        SceneChanger.instance.LoadNextLevel("Level1"); // Thay "Level1" bằng tên Scene của anh
-    }
-    else
-    {
-        // Phòng hờ nếu quên chưa kéo SceneChanger vào Game
-        UnityEngine.SceneManagement.SceneManager.LoadScene("Level1");
-    }
-}
-    public void OnPlayButton()
-{
-    // Gọi thẳng qua Instance, không cần kéo thả gì cả
-    SceneChanger.instance.LoadNextLevel("Level1");
-}
-// Thêm hàm này vào trong class SimpleMenu
-private void ExecuteSelection()
-{
-    // Giả sử lựa chọn đầu tiên (index 0) là nút Play
-    // Anh kiểm tra xem biến menuIndex hoặc cách anh chọn item là gì nhé
-    
-    Debug.Log("Dang thuc thi lua chon!");
-
-    if (SceneChanger.instance != null)
-    {
-        // Gọi SceneChanger để chạy hiệu ứng Fade rồi mới qua Map
-        SceneChanger.instance.LoadNextLevel("Level1"); // Thay "Level1" bằng tên Scene của anh
-    }
-    else
-    {
-        // Nếu lỡ không có SceneChanger thì load thẳng luôn cho đỡ lỗi
-        UnityEngine.SceneManagement.SceneManager.LoadScene("Level1");
-    }
+    Screen.fullScreen = isFullscreen;
+    Debug.Log("Trạng thái toàn màn hình: " + isFullscreen);
 }
 }

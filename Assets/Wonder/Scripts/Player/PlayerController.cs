@@ -64,7 +64,6 @@ public class PlayerController : MonoBehaviour
         float targetVelocityX = horizontalInput * speed;
         float targetVelocityY = rb.velocity.y;
 
-        // Dính sàn mượt mà
         if (currentPlatform != null && grounded)
         {
             if (currentPlatform.Velocity.y < 0.1f && targetVelocityY <= 0.1f)
@@ -85,7 +84,6 @@ public class PlayerController : MonoBehaviour
             {
                 if (!grounded) airJumpCount++;
                 
-                // Nhảy bổng và dứt khoát
                 rb.velocity = new Vector2(rb.velocity.x, jumpForce);
                 DetachFromPlatform();
             }
@@ -94,15 +92,12 @@ public class PlayerController : MonoBehaviour
 
     private void AdjustGravity()
     {
-        // Nếu đang bay lên (velocity.y > 0) thì dùng trọng lực nhẹ
-        // Nếu bắt đầu rơi xuống (velocity.y < 0) thì dùng trọng lực nặng hơn chút xíu
         if (rb.velocity.y < -0.1f)
             rb.gravityScale = fallMultiplier;
         else
             rb.gravityScale = defaultGravity;
     }
 
-    // --- CÁC HÀM HỖ TRỢ GIỮ NGUYÊN ---
     public void Knockback(float direction, float force) => StartCoroutine(KnockbackRoutine(direction, force));
     private IEnumerator KnockbackRoutine(float direction, float force)
     {

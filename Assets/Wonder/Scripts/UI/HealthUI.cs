@@ -15,7 +15,6 @@ public class HealthUI : MonoBehaviour
 {
     int activeHearts = CountActiveHearts();
 
-    // 👉 nếu còn 1 máu → nhấp nháy
     if (activeHearts == 1)
     {
         float alpha = 0.5f + Mathf.Abs(Mathf.Sin(Time.time * 6f)) * 0.5f; // tốc độ nhấp nháy
@@ -30,7 +29,6 @@ public class HealthUI : MonoBehaviour
     }
     else
     {
-        // 👉 reset lại bình thường khi >1 máu
         for (int i = 0; i < hearts.Length; i++)
         {
             if (hearts[i].color.a > 0.5f)
@@ -41,9 +39,6 @@ public class HealthUI : MonoBehaviour
     }
 }
 
-    // =========================
-    // ❤️ UPDATE UI
-    // =========================
     public void UpdateHearts(int currentHealth)
     {
         for (int i = 0; i < hearts.Length; i++)
@@ -61,9 +56,6 @@ public class HealthUI : MonoBehaviour
         }
     }
 
-    // =========================
-    // 💥 MẤT MÁU
-    // =========================
     public void AnimateDamage(int index)
     {
         StartCoroutine(DamageEffect(hearts[index]));
@@ -76,11 +68,9 @@ public class HealthUI : MonoBehaviour
         Vector3 originalScale = Vector3.one;
         Vector3 startPos = Vector3.zero;
 
-        // 💥 phóng to
         t.localScale = originalScale * 1.3f;
         yield return new WaitForSeconds(0.15f);
 
-        // ⬇ rơi + fade
         float duration = 0.4f;
         float time = 0;
 
@@ -97,22 +87,18 @@ public class HealthUI : MonoBehaviour
             yield return null;
         }
 
-        // reset sạch
         img.color = new Color(1, 1, 1, 0);
         t.localScale = originalScale;
         t.localPosition = startPos;
     }
 
-    // =========================
-    // 💚 HỒI MÁU
-    // =========================
     public void AnimateHeal(int index)
     {
         StartCoroutine(HealEffect(hearts[index]));
     }
     public void ResetAllHearts()
 {
-    StopAllCoroutines(); // dừng toàn bộ animation đang chạy
+    StopAllCoroutines(); 
 
     for (int i = 0; i < hearts.Length; i++)
     {
@@ -128,10 +114,8 @@ public class HealthUI : MonoBehaviour
 
         Vector3 originalScale = Vector3.one;
 
-        // hiện tim
         img.color = new Color(1, 1, 1, 1);
 
-        // ✨ pop nhẹ
         t.localScale = originalScale * 1.4f;
 
         float duration = 0.3f;
@@ -151,15 +135,13 @@ public class HealthUI : MonoBehaviour
         t.localScale = originalScale;
     }
 
-    // =========================
     int CountActiveHearts()
 {
-    if (hearts == null) return 0; // Chặn lỗi nếu mảng chưa được tạo
+    if (hearts == null) return 0; 
 
     int count = 0;
     foreach (var h in hearts)
     {
-        // Thêm "h != null" để kiểm tra xem ô đó có chứa Image không
         if (h != null && h.color.a > 0.5f) 
         {
             count++;

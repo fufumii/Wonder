@@ -60,19 +60,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ba51894f803b0045b94e505bb7dc474, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  npcName: "L\xEDnh c\xE1t \u0111\u1EB7c bi\u1EC7t"
-  firstMeetLine: "T\u1EF1 nhi\xEAn th\xE8m b\xE3 m\xEDa c\u1EE7a anh canh m\u1ED9"
+  npcName: BrownBear
+  firstMeetLine: '*Gruu*'
   otherDialogues:
-  - "N\xE0 n\xE1 na na anh Ph\xF9ng Thanh \u0110\u1ED9"
-  - "Anh Ph\xF9ng Thanh \u0110\u1ED9, anh \u0110\u1ED9 Mixi"
-  - "C\u1EA3m \u01A1n anh! Anh \u0110\u1ED9 Mixi"
-  repeatLine: "Gi\u1EDD m\xE0 c\xF3 b\xE3 m\xEDa \u0111\u1EC3 g\u1EB7m th\xEC ngon"
-  noItemRepeatLine: "Th\xE8m g\u1EB7m b\xE3 m\xEDa qu\xE1~~~"
+  - Oh, I'm so hungry....
+  - I dropped my food somewhere...
+  - The last time I saw it was when I passed through the Shadow Lands...
+  - Maybe I lost it around there...?
+  - Could you please help me find it?
+  - I'll be waiting for you at the Green Meadows!
+  repeatLine: '*Gruuu*'
+  noItemRepeatLine: Have you found it yet?
   completeDialogues:
-  - "B\xE3 m\xEDa????????"
-  - UGOGHHHHHHHHHH!!!
-  - "B\xC3 M\xCDA C\u1EE6A T\xD4I!!!"
-  - "C\u1EA3m \u01A1n anh \u0110\u1ED9 Mixi"
+  - Oh, something smells delicious!
+  - Is that my food!?
+  - Thank you so much!!
+  - Nom nom nom!!
   questID: secret_01
   requiredItemID: kho_ga
   secretMusic: {fileID: 8300000, guid: 112c88471601ee34bb69a63c7e384851, type: 3}

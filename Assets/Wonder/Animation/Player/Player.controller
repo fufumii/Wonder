@@ -591,22 +591,22 @@ AnimatorStateMachine:
   m_ChildStates:
   - serializedVersion: 1
     m_State: {fileID: -4609967657538769915}
-    m_Position: {x: 260, y: -230, z: 0}
+    m_Position: {x: 280, y: -240, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 6091223489193951322}
-    m_Position: {x: 160, y: -140, z: 0}
+    m_Position: {x: 190, y: -190, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -8319794548393777028}
-    m_Position: {x: 540, y: -70, z: 0}
+    m_Position: {x: 540, y: -90, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -6499699711986795149}
-    m_Position: {x: 540, y: -230, z: 0}
+    m_Position: {x: 540, y: -240, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -5488486219528015449}
-    m_Position: {x: 660, y: -150, z: 0}
+    m_Position: {x: 610, y: -180, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 8207771388807768587}
-    m_Position: {x: 300, y: -70, z: 0}
+    m_Position: {x: 290, y: -90, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -2133223560439257215}
     m_Position: {x: 335, y: -5, z: 0}
@@ -619,7 +619,7 @@ AnimatorStateMachine:
   m_StateMachineTransitions: {}
   m_StateMachineBehaviours: []
   m_AnyStatePosition: {x: 280, y: -350, z: 0}
-  m_EntryPosition: {x: 280, y: -290, z: 0}
+  m_EntryPosition: {x: 430, y: -300, z: 0}
   m_ExitPosition: {x: 280, y: -320, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
   m_DefaultState: {fileID: -4609967657538769915}

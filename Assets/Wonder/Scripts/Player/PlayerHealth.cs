@@ -90,17 +90,37 @@ public class PlayerHealth : MonoBehaviour
     // Trong PlayerHealth.cs
 void Die()
 {
+    // 1. Kiểm tra xem có Checkpoint nào chưa
     if (GameManager.instance.hasCheckpoint)
     {
         transform.position = GameManager.instance.lastCheckpointPos;
-        currentHealth = maxHealth;
-        GameManager.instance.currentHealth = maxHealth;
-        if (healthUI != null) healthUI.UpdateHearts(currentHealth);
-        
-        // Reset vận tốc để không bị trôi khi hồi sinh
-        GetComponent<Rigidbody2D>().velocity = Vector2.zero;
-        Debug.Log("Hồi sinh xong! Giờ Dash thử xem được chưa anh nhé!");
     }
+    else 
+    {
+        GameObject spawn = GameObject.FindWithTag("Spawn");
+        if (spawn != null)
+        {
+            transform.position = spawn.transform.position;
+        }
+        else
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene(
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+            return; 
+        }
+    }
+
+    currentHealth = maxHealth;
+    GameManager.instance.currentHealth = maxHealth;
+    
+    if (healthUI != null) healthUI.UpdateHearts(currentHealth);
+    
+    rb.velocity = Vector2.zero;
+    
+    CameraFollow cam = Camera.main.GetComponent<CameraFollow>();
+    if (cam != null) cam.ResetCameraX(transform.position.x);
+
+    Debug.Log("Đã hồi sinh về điểm an toàn nhất!");
 }
 
     private IEnumerator RespawnRoutine()

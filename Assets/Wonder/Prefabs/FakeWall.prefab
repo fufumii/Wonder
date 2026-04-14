@@ -12,9 +12,9 @@ GameObject:
   - component: {fileID: 3963935545914136608}
   - component: {fileID: 927920286305104681}
   - component: {fileID: 2876472296068465685}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: FakeWall
-  m_TagString: Untagged
+  m_TagString: FakeWall
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

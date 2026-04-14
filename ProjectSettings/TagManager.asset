@@ -8,11 +8,15 @@ TagManager:
   - Wall
   - Spawn
   - Boss
+  - Extras
+  - Enemy
+  - FireBall
+  - FakeWall
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - FakeWall
   - Water
   - UI
   - Wall
@@ -20,8 +24,8 @@ TagManager:
   - Player
   - Enemy
   - Boss
-  - 
-  - 
+  - FireBall
+  - Gem
   - 
   - 
   - 
@@ -47,4 +51,10 @@ TagManager:
     locked: 0
   - name: Ground
     uniqueID: 4014838931
+    locked: 0
+  - name: Enemy
+    uniqueID: 477555315
+    locked: 0
+  - name: Player
+    uniqueID: 2572693003
     locked: 0
